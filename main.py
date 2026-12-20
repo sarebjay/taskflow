@@ -15,6 +15,7 @@ db.init()
 root = tk.Tk()
 root.title('Trello Clone')
 root.geometry("1000x600")
+current_project = ""
 
 # images / icons
 logo_img = tk.PhotoImage(file="trello.png").subsample(3,3)
@@ -77,6 +78,9 @@ def add_project_to_list(name):
     btn.pack(fill='x', padx=5, pady=2)
 
 def switch_project_event(name):
+    global current_project
+    current_project = name
+
     # clear the main area first
     for child in main.winfo_children():
         child.destroy()
@@ -151,22 +155,46 @@ def task_widget(parent, task, project_name):
             image=delete_logo.image,
             command=lambda: task_delete_event(task, parent, project_name)
             )
-    right_arrow = tk.Button(t, image=right_logo.image)
-    left_arrow = tk.Button(t, image=left_logo.image)
+    right_arrow = tk.Button(
+            t,
+            image=right_logo.image,
+            command=lambda: task_right_event(task)
+            )
+    left_arrow = tk.Button(
+            t,
+            image=left_logo.image,
+            command=lambda: task_left_event(task)
+            )
     delete.pack(side='right')
     right_arrow.pack(side='right')
     left_arrow.pack(side='right')
 
 def task_right_event(task):
-    # # first we figure out what the next list will be
-    # # todo - doing - done
-    # next_list = ""
-    # match task[2]:
-    #
-    pass
+    # first we figure out what the next list will be
+    # todo - doing - done
+    next_list = ""
+    match task[2]:
+        case 'todo': next_list = 'doing'
+        case 'doing': next_list = 'done'
+        case 'done': return
 
-def task_left_event():
-    pass
+    db.set_task_list(task[0], next_list)
+    # now update the ui as well
+    switch_project_event(current_project)
+
+def task_left_event(task):
+    # first we figure out what the next list will be
+    # todo - doing - done
+    next_list = ""
+    match task[2]:
+        case 'todo': return
+        case 'doing': next_list = 'todo'
+        case 'done': next_list = 'doing'
+
+    db.set_task_list(task[0], next_list)
+    # now update the ui as well
+    print(current_project)
+    switch_project_event(current_project)
 
 def task_delete_event(task, parent, project_name):
     print("deleted task: ", task)
