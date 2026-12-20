@@ -1,8 +1,10 @@
 from os import access
+from re import match
 import tkinter as tk
 from tkinter import ttk
 import db
 from tkinter_icons import MaterialIcon
+from tkinter.simpledialog import askstring
 
 SIDEBAR_BG = 'skyblue'
 MAIN_BG = 'beige'
@@ -92,28 +94,59 @@ def switch_project_event(name):
     doing.pack(side='left', fill='both', expand=True, padx=5, pady=5)
     done.pack(side='left', fill='both', expand=True, padx=5, pady=5)
 
-    tk.Label(todo, text='To do', font=('', 14, 'bold')).pack(pady=4)
-    tk.Label(doing, text='Doing', font=('', 14, 'bold')).pack(pady=4)
-    tk.Label(done, text='Done', font=('', 14, 'bold')).pack(pady=4)
+    build_list_widget(todo, name, 'todo')
+    build_list_widget(doing, name, 'doing')
+    build_list_widget(done, name, 'done')
 
-    print_project_tasks(name)
+def new_task_event(project_name, list_name, list_widget):
+    task_title = askstring("New task", "Enter task")
+    if task_title == None: return
+
+    db.create_task(task_title, project_name, list_name)
+    
+    # now update the tkinter ui to show new task
+    # task_widget(list_widget, task_title)
+    build_list_widget(list_widget, project_name, list_name)
+
+def build_list_widget(parent: tk.Widget, project_name, list_name):
+    # destroy all the children first LOL
+    for c in parent.winfo_children():
+        c.destroy()
+
+    title = ""
+    match list_name:
+        case 'todo': title = "To do"
+        case 'doing': title = "Doing"
+        case 'done': title = 'Done'
+
+    tk.Label(parent, text=title, font=('', 14, 'bold')).pack(pady=4)
+    tasks = db.get_project_tasks_from_list(project_name, list_name)
+
+    for task in tasks:
+        task_widget(parent, task[1])
+
+    new_task = tk.Button(
+            parent, 
+            text="Create new task",
+            command=lambda: new_task_event(project_name, list_name, parent))
+    new_task.pack()
 
 
-## default hardcoded project tabs
-# add_project_to_list("Python Project")
-# add_project_to_list("DBMS")
-# add_project_to_list("Life Goals")
+def task_widget(parent, title):
+    t = tk.Frame(parent)
+    t.pack(padx=1, pady=1, anchor='w')
+
+    check = tk.Checkbutton(t)
+    check.pack(side='left')
+
+    title = tk.Label(t, text=title)
+    title.pack(side='left')
 
 ## Get projects from database
 projects_data = db.get_projects()
 for project in projects_data:
     add_project_to_list(project[1])
 
-def print_project_tasks(project_name):
-    print("project tasks: ", db.get_project_tasks(project_name))
-
-db.create_task('new todo', 'Life Goals', 'todo')
-    
 # Cleanup
 root.mainloop()
 db.cleanup()

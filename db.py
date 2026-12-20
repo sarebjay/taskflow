@@ -83,3 +83,15 @@ def create_task(title, project_name, list_name):
             (title, project_id, list_name)
             )
     con.commit()
+
+def get_project_tasks_from_list(project_name, list_name):
+    cur.execute(
+            '''
+            SELECT t.id, t.title, t.list FROM tasks t
+            JOIN projects p ON p.id = t.project_id
+            WHERE p.name = ? AND t.list = ?;
+            ''',
+            (project_name, list_name)
+            )
+    result = cur.fetchall()
+    return result
