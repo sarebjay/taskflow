@@ -65,14 +65,7 @@ def get_project_tasks(project_name: str):
 
 def create_task(title, project_name, list_name):
     # get project id from project name
-    cur.execute(
-            '''
-            SELECT * FROM projects
-            WHERE name = ?;
-            ''',
-            (project_name,)
-            )
-    project_id = cur.fetchone()[0]
+    project_id = get_project_id_from_name(project_name)
 
     # insert the task
     cur.execute(
@@ -117,6 +110,17 @@ def set_task_list(task_id, list_name):
             )
     con.commit()
 
+def get_project_id_from_name(project_name):
+    cur.execute(
+            '''
+            SELECT * FROM projects
+            WHERE name = ?;
+            ''',
+            (project_name,)
+            )
+    project_id = cur.fetchone()[0]
+    return project_id
+
 def delete_task(task_id):
     cur.execute(
             '''
@@ -124,5 +128,25 @@ def delete_task(task_id):
             WHERE id = ?;
             ''',
             (task_id,)
+            )
+    con.commit()
+
+def delete_project_from_name(project_name):
+    project_id = get_project_id_from_name(project_name)
+
+    cur.execute(
+            '''
+            DELETE FROM tasks
+            WHERE project_id = ?;
+            ''',
+            (project_id,)
+            )
+
+    cur.execute(
+            '''
+            DELETE FROM projects
+            WHERE id = ?;
+            ''',
+            (project_id,)
             )
     con.commit()

@@ -25,6 +25,7 @@ SMOL_ICON_SIZE = 13
 right_logo = MaterialIcon('arrow-right', SMOL_ICON_SIZE)
 left_logo = MaterialIcon('arrow-left', SMOL_ICON_SIZE)
 delete_logo = MaterialIcon('trash-can-outline', SMOL_ICON_SIZE)
+project_delete_logo = MaterialIcon('trash-can-outline', 20, color='red')
 
 # main screen layout
 sidebar = tk.Frame(root, width=200, bg=SIDEBAR_BG)
@@ -87,13 +88,24 @@ def switch_project_event(name):
         child.destroy()
 
     # display the project
+    heading_frame = tk.Frame(main, bg=MAIN_BG)
+    heading_frame.pack(fill='x')
+
     heading = tk.Label(
-            main,
+            heading_frame,
             text=name,
             font=('', 20, 'bold'),
             bg=MAIN_BG
             )
-    heading.pack(anchor='w', padx=20, pady=20)
+    heading.pack(side='left', anchor='w', padx=20, pady=20)
+
+    delete_project = tk.Button(
+            heading_frame,
+            image=project_delete_logo.image,
+            bg=MAIN_BG,
+            command=lambda: delete_project_event(name)
+    )
+    delete_project.pack(side='right', padx=5)
 
     # build the kanban board
     todo = tk.Frame(main)
@@ -107,6 +119,21 @@ def switch_project_event(name):
     build_list_widget(todo, name, 'todo')
     build_list_widget(doing, name, 'doing')
     build_list_widget(done, name, 'done')
+
+def delete_project_event(project_name):
+    db.delete_project_from_name(project_name)
+    # clear main 
+    for c in main.winfo_children():
+        c.destroy()
+    # mewo
+    tk.Label(main, text="Select a project to work on", font=('', 14, 'italic'), bg=MAIN_BG).pack(anchor='center', expand=True)
+
+    # also remove the project tab from projects list
+    for p in projects.winfo_children():
+        if isinstance(p, tk.Button):
+            if p.cget('text') == project_name:
+                p.destroy()
+
 
 def new_task_event(project_name, list_name, list_widget):
     task_title = askstring("New task", "Enter task")
