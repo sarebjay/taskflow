@@ -18,7 +18,7 @@ root.geometry("1000x600")
 current_project = ""
 
 # images / icons
-logo_img = tk.PhotoImage(file="trello.png").subsample(3,3)
+logo_img = tk.PhotoImage(file="logo.png").subsample(10,10)
 confirm_logo = MaterialIcon('check', 20)
 
 SMOL_ICON_SIZE = 13
@@ -27,7 +27,7 @@ left_logo = MaterialIcon('arrow-left', SMOL_ICON_SIZE)
 delete_logo = MaterialIcon('trash-can-outline', SMOL_ICON_SIZE)
 
 # main screen layout
-sidebar = tk.Frame(root, width=200, bg='skyblue')
+sidebar = tk.Frame(root, width=200, bg=SIDEBAR_BG)
 sidebar.pack(side="left", fill='y')
 sidebar.pack_propagate(False)
 
@@ -37,7 +37,7 @@ tk.Label(main, text="Select a project to work on", font=('', 14, 'italic'), bg=M
 
 # sidebar layout
 logo = tk.Label(sidebar, image=logo_img, bg=SIDEBAR_BG)
-logo.pack()
+logo.pack(pady=10)
 
 projects = tk.Frame(sidebar, bg=SIDEBAR_BG)
 projects.pack(fill='both', expand=True)
@@ -71,6 +71,7 @@ def on_confirm_new_project_event(name, widget: tk.Frame):
     for w in widget.winfo_children():
         w.destroy()
     widget.destroy()
+    db.create_project(name)
     add_project_to_list(name)
 
 def add_project_to_list(name):
@@ -193,11 +194,9 @@ def task_left_event(task):
 
     db.set_task_list(task[0], next_list)
     # now update the ui as well
-    print(current_project)
     switch_project_event(current_project)
 
 def task_delete_event(task, parent, project_name):
-    print("deleted task: ", task)
     db.delete_task(task[0])
     build_list_widget(parent, project_name, task[2])
 
