@@ -30,3 +30,56 @@ def init():
 
 def cleanup():
     con.close()
+
+def get_projects():
+    cur.execute(
+            '''
+            SELECT * FROM projects;
+            '''
+            )
+
+    results = cur.fetchall()
+    return results
+
+def create_project(name: str):
+    cur.execute(
+            '''
+            INSERT INTO projects (name)
+            VALUES (?);
+            ''',
+            (name,)
+            )
+    con.commit()
+
+def get_project_tasks(project_name: str):
+    cur.execute(
+            '''
+            SELECT t.id, t.title, t.list FROM tasks t
+            JOIN projects p ON p.id = t.project_id
+            WHERE p.name = ?
+            ''',
+            (project_name,)
+            )
+    result = cur.fetchall()
+    return result
+
+def create_task(title, project_name, list_name):
+    # get project id from project name
+    cur.execute(
+            '''
+            SELECT * FROM projects
+            WHERE name = ?;
+            ''',
+            (project_name,)
+            )
+    project_id = cur.fetchone()[0]
+
+    # insert the task
+    cur.execute(
+            '''
+            INSERT INTO tasks (title, project_id, list)
+            VALUES (?, ?, ?);
+            ''',
+            (title, project_id, list_name)
+            )
+    con.commit()

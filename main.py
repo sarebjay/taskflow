@@ -96,11 +96,23 @@ def switch_project_event(name):
     tk.Label(doing, text='Doing', font=('', 14, 'bold')).pack(pady=4)
     tk.Label(done, text='Done', font=('', 14, 'bold')).pack(pady=4)
 
+    print_project_tasks(name)
+
 
 ## default hardcoded project tabs
-add_project_to_list("Python Project")
-add_project_to_list("DBMS")
-add_project_to_list("Life Goals")
+# add_project_to_list("Python Project")
+# add_project_to_list("DBMS")
+# add_project_to_list("Life Goals")
+
+## Get projects from database
+projects_data = db.get_projects()
+for project in projects_data:
+    add_project_to_list(project[1])
+
+def print_project_tasks(project_name):
+    print("project tasks: ", db.get_project_tasks(project_name))
+
+db.create_task('new todo', 'Life Goals', 'todo')
     
 # Cleanup
 root.mainloop()
