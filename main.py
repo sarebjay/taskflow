@@ -1,3 +1,4 @@
+from os import access
 import tkinter as tk
 from tkinter import ttk
 import db
@@ -24,6 +25,7 @@ sidebar.pack_propagate(False)
 
 main = tk.Frame(root, bg=MAIN_BG)
 main.pack(side="left", fill='both', expand=True)
+tk.Label(main, text="Select a project to work on", font=('', 14, 'italic'), bg=MAIN_BG).pack(anchor='center', expand=True)
 
 # sidebar layout
 logo = tk.Label(sidebar, image=logo_img, bg=SIDEBAR_BG)
@@ -34,36 +36,40 @@ projects.pack(fill='both', expand=True)
 
 tk.Label(projects, text='Projects', font=("", 12, "bold"), bg=SIDEBAR_BG).pack()
 
-new_project = tk.Button(sidebar, text='➕️ Create new project', bg=SIDEBAR_BG, relief='flat', command=lambda: add_project())
+new_project = tk.Button(sidebar, text='➕️ Create new project', bg=SIDEBAR_BG, relief='flat', command=lambda: new_project_event())
 new_project.pack(fill='x')
 
 # app logic
-def add_project():
+def new_project_event():
     new_project_input = tk.Frame(projects, bg=SIDEBAR_BG)
     new_project_input.pack(fill='x')
     entry = tk.Entry(new_project_input, bg='white', width=18)
+    entry.focus_set()
+    entry.bind('<Return>', lambda e:on_confirm_new_project_event(entry.get(), new_project_input))
     entry.grid(row=0, column=0, padx=2, pady=5)
+
     confirm = tk.Button(
             new_project_input, 
             image=confirm_logo.image, 
             relief='flat', 
             bg=SIDEBAR_BG,
-            command=lambda:on_confirm_add_project(entry.get(), new_project_input)
+            command=lambda:on_confirm_new_project_event(entry.get(), new_project_input)
             )
     confirm.grid(row=0, column=1)
 
-def on_confirm_add_project(name, widget: tk.Frame):
+def on_confirm_new_project_event(name, widget: tk.Frame):
     if name == '': return
 
     for w in widget.winfo_children():
         w.destroy()
     widget.destroy()
-    print(name)
+    add_project_to_list(name)
 
-    btn = tk.Button(projects, text=name, command=lambda: switch_project(name), bg=SIDEBAR_BG)
-    btn.pack(fill='x', padx=5, pady=5)
+def add_project_to_list(name):
+    btn = tk.Button(projects, text=name, command=lambda: switch_project_event(name), bg=SIDEBAR_BG, anchor='w')
+    btn.pack(fill='x', padx=5, pady=2)
 
-def switch_project(name):
+def switch_project_event(name):
     # clear the main area first
     for child in main.winfo_children():
         child.destroy()
@@ -75,7 +81,26 @@ def switch_project(name):
             font=('', 20, 'bold'),
             bg=MAIN_BG
             )
-    heading.pack(padx=20, pady=20)
+    heading.pack(anchor='w', padx=20, pady=20)
+
+    # build the kanban board
+    todo = tk.Frame(main)
+    doing = tk.Frame(main)
+    done = tk.Frame(main)
+
+    todo.pack(side='left', fill='both', expand=True, padx=5, pady=5)
+    doing.pack(side='left', fill='both', expand=True, padx=5, pady=5)
+    done.pack(side='left', fill='both', expand=True, padx=5, pady=5)
+
+    tk.Label(todo, text='To do', font=('', 14, 'bold')).pack(pady=4)
+    tk.Label(doing, text='Doing', font=('', 14, 'bold')).pack(pady=4)
+    tk.Label(done, text='Done', font=('', 14, 'bold')).pack(pady=4)
+
+
+## default hardcoded project tabs
+add_project_to_list("Python Project")
+add_project_to_list("DBMS")
+add_project_to_list("Life Goals")
     
 # Cleanup
 root.mainloop()
