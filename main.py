@@ -20,6 +20,11 @@ root.geometry("1000x600")
 logo_img = tk.PhotoImage(file="trello.png").subsample(3,3)
 confirm_logo = MaterialIcon('check', 20)
 
+SMOL_ICON_SIZE = 13
+right_logo = MaterialIcon('arrow-right', SMOL_ICON_SIZE)
+left_logo = MaterialIcon('arrow-left', SMOL_ICON_SIZE)
+delete_logo = MaterialIcon('trash-can-outline', SMOL_ICON_SIZE)
+
 # main screen layout
 sidebar = tk.Frame(root, width=200, bg='skyblue')
 sidebar.pack(side="left", fill='y')
@@ -123,7 +128,7 @@ def build_list_widget(parent: tk.Widget, project_name, list_name):
     tasks = db.get_project_tasks_from_list(project_name, list_name)
 
     for task in tasks:
-        task_widget(parent, task[1])
+        task_widget(parent, task, project_name)
 
     new_task = tk.Button(
             parent, 
@@ -131,16 +136,42 @@ def build_list_widget(parent: tk.Widget, project_name, list_name):
             command=lambda: new_task_event(project_name, list_name, parent))
     new_task.pack()
 
-
-def task_widget(parent, title):
+def task_widget(parent, task, project_name):
     t = tk.Frame(parent)
-    t.pack(padx=1, pady=1, anchor='w')
+    t.pack(padx=1, pady=1, anchor='w', fill='x')
 
     check = tk.Checkbutton(t)
     check.pack(side='left')
 
-    title = tk.Label(t, text=title)
+    title = tk.Label(t, text=task[1], wraplength=180, justify='left')
     title.pack(side='left')
+
+    delete = tk.Button(
+            t,
+            image=delete_logo.image,
+            command=lambda: task_delete_event(task, parent, project_name)
+            )
+    right_arrow = tk.Button(t, image=right_logo.image)
+    left_arrow = tk.Button(t, image=left_logo.image)
+    delete.pack(side='right')
+    right_arrow.pack(side='right')
+    left_arrow.pack(side='right')
+
+def task_right_event(task):
+    # # first we figure out what the next list will be
+    # # todo - doing - done
+    # next_list = ""
+    # match task[2]:
+    #
+    pass
+
+def task_left_event():
+    pass
+
+def task_delete_event(task, parent, project_name):
+    print("deleted task: ", task)
+    db.delete_task(task[0])
+    build_list_widget(parent, project_name, task[2])
 
 ## Get projects from database
 projects_data = db.get_projects()

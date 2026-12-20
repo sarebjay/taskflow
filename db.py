@@ -95,3 +95,34 @@ def get_project_tasks_from_list(project_name, list_name):
             )
     result = cur.fetchall()
     return result
+
+def get_task(task_id):
+    cur.execute(
+            '''
+            SELECT * FROM tasks
+            WHERE id = ?;
+            ''',
+            (task_id,)
+            )
+    result = cur.fetchone()
+    return result
+
+def set_task_list(task_id, list_name):
+    cur.execute(
+            '''
+            UPDATE tasks SET list = ?
+            WHERE id = ?;
+            ''',
+            (list_name, task_id)
+            )
+    con.commit()
+
+def delete_task(task_id):
+    cur.execute(
+            '''
+            DELETE FROM tasks
+            WHERE id = ?;
+            ''',
+            (task_id,)
+            )
+    con.commit()
