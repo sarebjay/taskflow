@@ -1,7 +1,7 @@
-from os import access
-from re import match
+import sqlite3
 import tkinter as tk
 from tkinter import ttk
+from tkinter.messagebox import askyesno, showerror
 import db
 from tkinter_icons import MaterialIcon
 from tkinter.simpledialog import askstring
@@ -67,16 +67,21 @@ def new_project_event():
     confirm.grid(row=0, column=1)
 
 def on_confirm_new_project_event(name, widget: tk.Frame):
-    if name == '': return
+    if name.strip() == '': return
 
     for w in widget.winfo_children():
         w.destroy()
     widget.destroy()
-    db.create_project(name)
+    try:
+        db.create_project(name)
+    except sqlite3.IntegrityError:
+        showerror('Error', 'Project already exists')
+        return
+
     add_project_to_list(name)
 
 def add_project_to_list(name):
-    btn = tk.Button(projects, text=name, command=lambda: switch_project_event(name), bg=SIDEBAR_BG, anchor='w')
+    btn = tk.Button(projects, text=name, command=lambda: switch_project_event(name), bg=SIDEBAR_BG, anchor='w', wraplength=160)
     btn.pack(fill='x', padx=5, pady=2)
 
 def switch_project_event(name):
@@ -121,6 +126,9 @@ def switch_project_event(name):
     build_list_widget(done, name, 'done')
 
 def delete_project_event(project_name):
+    should_delete = askyesno('Delete project?', f"Are you sure you want to delete the project: {project_name}??")
+    if not should_delete: return
+
     db.delete_project_from_name(project_name)
     # clear main 
     for c in main.winfo_children():
@@ -137,7 +145,8 @@ def delete_project_event(project_name):
 
 def new_task_event(project_name, list_name, list_widget):
     task_title = askstring("New task", "Enter task")
-    if task_title == None: return
+    if task_title == None: return   # None, when canceled
+    if task_title.strip() == '': return # for empty string or just spaces
 
     db.create_task(task_title, project_name, list_name)
     
