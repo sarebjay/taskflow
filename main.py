@@ -13,7 +13,7 @@ MAIN_BG = 'beige'
 db.init()
 
 root = tk.Tk()
-root.title('Trello Clone')
+root.title('Taskflow')
 root.geometry("1000x600")
 current_project = ""
 
